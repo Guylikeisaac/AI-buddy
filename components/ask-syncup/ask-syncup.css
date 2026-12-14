@@ -1,0 +1,140 @@
+/* Ask SyncUp: everything is prefixed asu- so it can drop into the existing app */
+
+/* ---------- mascot ---------- */
+.asu-mascot{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
+.asu-m-shadow{position:absolute;left:18%;right:18%;bottom:-6px;height:10px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(3px);animation:asu-shadow 3.4s ease-in-out infinite}
+.asu-m-float{position:absolute;inset:0;animation:asu-float 3.4s ease-in-out infinite}
+.asu-m-act{position:absolute;inset:0;transform-origin:50% 92%;transition:transform .5s cubic-bezier(.34,1.6,.5,1)}
+.asu-m-svg{width:100%;height:100%;overflow:visible;display:block}
+.asu-m-breathe{transform-box:view-box;transform-origin:60px 108px;animation:asu-breathe 2.6s ease-in-out infinite}
+.asu-eye{transform-box:fill-box;transform-origin:center;transition:transform .06s}
+.asu-blink .asu-eye{transform:scaleY(.08)}
+.asu-eyes{transition:transform .18s ease-out}
+.asu-arm{transform-box:view-box;transition:transform .45s cubic-bezier(.34,1.7,.5,1)}
+.asu-arm-r{transform-origin:99px 87px}
+.asu-arm-l{transform-origin:21px 87px}
+.asu-limb{fill:none;stroke:var(--m-limb);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.asu-scrib{fill:none;stroke:#f2f2f2;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .25s}
+.asu-mouth,.asu-cheek{opacity:0;transition:opacity .2s}
+
+@keyframes asu-float{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-6px) rotate(2.5deg)}}
+@keyframes asu-shadow{0%,100%{transform:scaleX(1);opacity:.55}50%{transform:scaleX(.82);opacity:.35}}
+@keyframes asu-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.965)}}
+@keyframes asu-hop{0%{transform:translateY(0) scale(1,1)}14%{transform:translateY(0) scale(1.14,.84)}38%{transform:translateY(-26px) scale(.9,1.12)}58%{transform:translateY(-28px) scale(.97,1.03)}80%{transform:translateY(0) scale(1.12,.88)}90%{transform:translateY(0) scale(.97,1.03)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes asu-wave{0%,100%{transform:rotate(-105deg)}50%{transform:rotate(-140deg)}}
+@keyframes asu-cheerR{0%,100%{transform:rotate(-120deg)}50%{transform:rotate(-150deg)}}
+@keyframes asu-cheerL{0%,100%{transform:rotate(120deg)}50%{transform:rotate(150deg)}}
+@keyframes asu-tap{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-82deg)}}
+@keyframes asu-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes asu-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes asu-dots{0%,100%{opacity:.2}50%{opacity:1}}
+
+.asu-s-hop .asu-m-act{animation:asu-hop .75s cubic-bezier(.3,.7,.4,1)}
+.asu-s-hop2 .asu-m-act{animation:asu-hop .62s cubic-bezier(.3,.7,.4,1) 2}
+.asu-s-wave .asu-arm-r{animation:asu-wave .42s ease-in-out infinite}
+.asu-s-happy .asu-arm-r,.asu-s-success .asu-arm-r{animation:asu-cheerR .36s ease-in-out infinite}
+.asu-s-happy .asu-arm-l,.asu-s-success .asu-arm-l{animation:asu-cheerL .36s ease-in-out infinite .1s}
+.asu-s-happy .asu-smile,.asu-s-success .asu-smile,.asu-s-wave .asu-smile{opacity:1}
+.asu-s-happy .asu-cheek,.asu-s-success .asu-cheek,.asu-s-wave .asu-cheek{opacity:.85}
+.asu-s-success .asu-sc-check{opacity:1;animation:asu-pop .4s ease-out}
+.asu-s-confused .asu-m-act{transform:rotate(11deg)}
+.asu-s-confused .asu-arm-r{transform:rotate(-58deg)}
+.asu-s-confused .asu-arm-l{transform:rotate(58deg)}
+.asu-s-confused .asu-squig{opacity:1}
+.asu-s-confused .asu-sc-q{opacity:1;animation:asu-pop .35s ease-out}
+.asu-s-thinking .asu-m-act{animation:asu-wobble 1.6s ease-in-out infinite}
+.asu-s-thinking .asu-arm-r{animation:asu-tap .5s ease-in-out infinite}
+.asu-s-thinking .asu-sc-dots{opacity:1}
+.asu-s-thinking .asu-sc-dots path{animation:asu-dots 1s infinite}
+.asu-s-thinking .asu-sc-dots path:nth-child(2){animation-delay:.2s}
+.asu-s-thinking .asu-sc-dots path:nth-child(3){animation-delay:.4s}
+.asu-s-listening .asu-m-act{transform:rotate(-6deg) translateY(2px)}
+.asu-s-listening .asu-arm-l{transform:rotate(35deg)}
+.asu-s-sad .asu-m-act{transform:translateY(4px) scale(1.04,.94)}
+.asu-s-sad .asu-arm-r{transform:rotate(14deg)}
+.asu-s-sad .asu-arm-l{transform:rotate(-14deg)}
+.asu-s-sad .asu-frown{opacity:1}
+.asu-mascot:active .asu-m-act{transform:scale(1.12,.86)}
+.asu-mascot:hover .asu-sc-lines{opacity:.85}
+
+/* ---------- floating widget ---------- */
+.asu-fab{position:fixed;right:30px;bottom:26px;z-index:60;transition:right .7s cubic-bezier(.34,1.4,.5,1),bottom .7s cubic-bezier(.34,1.4,.5,1)}
+.asu-fab.asu-docked{right:316px;bottom:calc(min(600px,100vh - 110px) + 4px)}
+.asu-fab.asu-docked .asu-m-shadow{opacity:0}
+.asu-bubble{position:fixed;right:118px;bottom:84px;z-index:59;background:#fafaf7;color:#18181b;font-family:var(--asu-hand,'Caveat'),cursive;font-size:21px;font-weight:700;line-height:1;padding:9px 14px 10px;border-radius:16px 16px 4px 16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transform-origin:100% 100%;transition:opacity .25s,transform .35s cubic-bezier(.34,1.6,.5,1);white-space:nowrap}
+.asu-bubble.asu-hide{opacity:0;transform:scale(.6);pointer-events:none}
+
+.asu-chat{--l:#232327;--l2:#2c2c31;position:fixed;right:24px;bottom:24px;width:380px;height:min(600px,calc(100vh - 110px));background:#0f0f11;color:#ededef;border:1px solid var(--l2);border-radius:18px;z-index:55;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);transform-origin:100% 100%;transition:opacity .25s,transform .4s cubic-bezier(.34,1.3,.5,1);font-family:inherit}
+.asu-chat.asu-closed{opacity:0;transform:translateY(16px) scale(.94);pointer-events:none;visibility:hidden;transition:opacity .25s,transform .4s,visibility 0s .4s}
+.asu-head{padding:16px 16px 14px 104px;border-bottom:1px solid var(--l);display:flex;align-items:flex-start;gap:8px;min-height:66px}
+.asu-title{font-weight:700;font-size:15.5px}
+.asu-sub{font-size:12px;color:#9a9aa2;margin-top:2px;display:flex;align-items:center;gap:6px}
+.asu-sub i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block}
+.asu-x{margin-left:auto;color:#9a9aa2;padding:4px;border-radius:6px;background:none;border:0;cursor:pointer}
+.asu-x:hover{background:#1c1c20;color:#fff}
+.asu-sws{display:flex;gap:5px;margin-top:8px}
+.asu-sw{width:14px;height:14px;border-radius:50%;border:2px solid transparent;outline:1px solid #2e2e33;cursor:pointer;transition:transform .2s;padding:0}
+.asu-sw:hover{transform:scale(1.2)}
+.asu-sw.asu-on{border-color:#0f0f11;outline:1.5px solid #fff}
+.asu-body{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.asu-body::-webkit-scrollbar{width:6px}.asu-body::-webkit-scrollbar-thumb{background:#26262b;border-radius:3px}
+.asu-msg{max-width:86%;font-size:14px;line-height:1.5;padding:9px 12px;border-radius:14px;animation:asu-in .3s cubic-bezier(.34,1.4,.5,1);overflow-wrap:anywhere}
+.asu-msg.asu-bot{background:#18181c;border:1px solid #222227;border-bottom-left-radius:4px;align-self:flex-start;color:#e3e3e7}
+.asu-msg.asu-me{background:#f4f4f2;color:#111;border-bottom-right-radius:4px;align-self:flex-end}
+.asu-msg.asu-cand{background:#14213d;border:1px solid #1e3a8a;color:#dbe6ff;align-self:flex-start;border-bottom-left-radius:4px}
+.asu-msg.asu-sys{align-self:center;background:none;color:#7c7c84;font-size:12px;padding:2px 8px;text-align:center}
+.asu-who{font-size:11px;color:#8fb0ff;font-weight:600;display:block;margin-bottom:2px}
+.asu-k{color:#9a9aa2;font-size:12px}
+.asu-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.asu-tags span{font-size:12px;border:1px solid #2c2c31;border-radius:6px;padding:2px 7px;color:#cfcfd4}
+.asu-msg code{font-family:ui-monospace,monospace;font-size:12px;background:#0c0c0e;border:1px solid #26262b;padding:1px 5px;border-radius:5px}
+.asu-msg a{color:#93b4ff}
+@keyframes asu-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.asu-acts{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start;animation:asu-in .3s}
+.asu-btn{border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:600;border:1px solid var(--l2,#2c2c31);background:#141417;color:#ededef;display:inline-flex;gap:7px;align-items:center;cursor:pointer;transition:background .15s,transform .15s;font-family:inherit}
+.asu-btn:hover{background:#1d1d22;transform:translateY(-1px)}
+.asu-btn.asu-pri{background:#fff;color:#000;border-color:#fff}
+.asu-btn.asu-pri:hover{background:#e9e9e9}
+.asu-btn:disabled{opacity:.4;pointer-events:none}
+.asu-btn svg,.asu-ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.asu-typing{align-self:flex-start;background:#18181c;border:1px solid #222227;border-radius:14px;border-bottom-left-radius:4px;padding:11px 13px;display:flex;gap:4px}
+.asu-typing i{width:6px;height:6px;border-radius:50%;background:#77777f;animation:asu-dots 1s infinite}
+.asu-typing i:nth-child(2){animation-delay:.15s}.asu-typing i:nth-child(3){animation-delay:.3s}
+.asu-sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
+.asu-sugg::-webkit-scrollbar{display:none}
+.asu-sugg button{flex:none;font-size:12.5px;color:#cfcfd4;border:1px solid var(--l2);border-radius:999px;padding:6px 11px;background:none;cursor:pointer;font-family:inherit}
+.asu-sugg button:hover{background:#1a1a1e;color:#fff}
+.asu-form{display:flex;gap:8px;padding:10px 12px 12px;align-items:center}
+.asu-form input{flex:1;min-width:0;height:42px;border-radius:12px;background:#141417;border:1px solid var(--l2);color:#fff;padding:0 14px;font:14px inherit;font-family:inherit;outline:none}
+.asu-form input:focus{border-color:#4a4a52}
+.asu-form input.asu-bad{border-color:#ef4444;animation:asu-shake .3s}
+.asu-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@keyframes asu-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.asu-send{width:42px;height:42px;border-radius:12px;background:#fff;color:#000;display:grid;place-items:center;border:0;cursor:pointer;flex:none}
+.asu-foot{font-size:11px;color:#6b6b73;text-align:center;padding:0 0 10px}
+
+@media (max-width:520px){
+  .asu-chat{right:0;bottom:0;width:100vw;height:calc(100dvh - 70px);border-radius:18px 18px 0 0}
+  .asu-fab.asu-docked{right:calc(100vw - 96px);bottom:calc(100dvh - 82px)}
+}
+@media (prefers-reduced-motion:reduce){.asu-mascot *,.asu-chat *{animation:none!important}}
+
+/* ---------- inbox + guest conversation ---------- */
+.asu-page{max-width:720px;margin:0 auto;padding:32px 20px 80px;color:#ededef}
+.asu-page h1{font-size:24px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.asu-pill{font-size:11.5px;background:#1a1a1f;border:1px solid #2c2c31;border-radius:999px;padding:3px 9px;color:#9a9aa2;font-weight:500}
+.asu-enq{border:1px solid #232327;border-radius:14px;padding:18px;background:#111113;margin-top:14px}
+.asu-enq.asu-new{border-color:#2c3f6e}
+.asu-enq-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#9a9aa2;flex-wrap:wrap}
+.asu-st{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;text-transform:capitalize}
+.asu-st.pending{background:#2a2110;color:#facc15}.asu-st.answered{background:#0f2a1a;color:#4ade80}.asu-st.declined{background:#2a1214;color:#f87171}
+.asu-enq h4{font-size:13px;color:#9a9aa2;font-weight:500;margin:10px 0 0}
+.asu-q{font-size:16px;font-weight:600;margin-top:4px}
+.asu-ch{font-size:12.5px;color:#9a9aa2;margin-top:8px}
+.asu-enq textarea{width:100%;margin-top:12px;min-height:80px;background:#0c0c0e;border:1px solid #2c2c31;border-radius:10px;color:#fff;font:14px inherit;font-family:inherit;padding:10px 12px;resize:vertical;outline:none;box-sizing:border-box}
+.asu-save{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#9a9aa2;margin-top:8px}
+.asu-ans{margin-top:12px;font-size:14px;background:#0c0c0e;border:1px solid #232327;border-radius:10px;padding:10px 12px;color:#d7d7dc}
+.asu-err{color:#f87171;font-size:13px;margin-top:8px}
+.asu-empty{color:#9a9aa2;text-align:center;padding:60px 20px;font-size:14px;border:1.5px dashed #2c2c31;border-radius:14px;margin-top:20px}
+.asu-thread{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.asu-log{font-family:ui-monospace,monospace;font-size:11.5px;color:#6b6b73;line-height:1.8;margin-top:18px}

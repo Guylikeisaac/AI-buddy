@@ -186,6 +186,12 @@
   .btn.pri:hover{background:#e9e9e9}
   .btn:disabled{opacity:.4;pointer-events:none}
   .typing{align-self:flex-start;background:#18181c;border:1px solid #222227;border-radius:14px;border-bottom-left-radius:4px;padding:11px 13px;display:flex;gap:4px}
+  .row{display:flex;align-items:flex-end;gap:7px;align-self:flex-start;max-width:92%}
+  .row .msg,.row .typing{max-width:none}
+  .row .ava{flex:0 0 22px;width:22px;height:22px;display:flex;align-items:flex-end}
+  .row .ava:empty{visibility:hidden}
+  .mini{display:block;animation:msgin .3s cubic-bezier(.34,1.4,.5,1)}
+  .acts{margin-left:29px}
   .typing i{width:6px;height:6px;border-radius:50%;background:#77777f;animation:dots 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
   .sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
@@ -339,9 +345,9 @@
 <div class="demo-hint"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>Ask the mascot as a <b>recruiter</b>. Answer in <b>🔔</b> as the candidate.</div>
 
 <!-- ============ MASCOT ============ -->
-<div class="bubble" id="bubble">psst… ask me about Kushagra</div>
+<div class="bubble" id="bubble">Hey! I’m Kushagra’s bot. Ask me anything 👋</div>
 
-<div class="mascot s-idle" id="mascot" role="button" aria-label="Open Ask SyncUp" tabindex="0">
+<div class="mascot s-idle" id="mascot" role="button" aria-label="Ask Kushagra’s bot" tabindex="0">
   <div class="m-shadow"></div>
   <div class="m-float">
     <div class="m-act">
@@ -413,11 +419,11 @@
 </div>
 
 <!-- ============ CHAT (recruiter view) ============ -->
-<div class="chat closed" id="chat" role="dialog" aria-label="Ask SyncUp">
+<div class="chat closed" id="chat" role="dialog" aria-label="Kushagra’s bot">
   <div class="c-head">
     <div>
-      <div class="c-title">Ask SyncUp</div>
-      <div class="c-sub"><i></i>About Kushagra · no sign-up needed</div>
+      <div class="c-title">Kushagra’s Bot</div>
+      <div class="c-sub"><i></i>Ask me anything, no sign-up needed</div>
       <div class="swatches" id="swatches"></div>
     </div>
     <button class="c-x" id="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -428,7 +434,7 @@
     <input id="input" placeholder="Ask about experience, skills, notice period…" maxlength="300" />
     <button class="send" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <div class="c-foot">Answers come from Kushagra’s profile, not from an AI.</div>
+  <div class="c-foot">Answers come straight from Kushagra’s profile, not from AI guesswork.</div>
 </div>
 
 <!-- ============ PROFILE ENQUIRIES (candidate view) ============ -->
@@ -478,9 +484,9 @@ const FIELDS = [
   { field:"current_company",     label:"current company",        re:/compan|employer|work(s|ing)? (at|for)|where .*work|organi[sz]ation|firm/ },
   { field:"current_designation", label:"designation",            re:/designation|title|role|position|what does (he|she|they) do/ },
   { field:"skills",              label:"technical skills",       re:/skill|tech|stack|tools?\b|languages?|good at|strengths?|figma|typescript/ },
-  { field:"location",            label:"location",               re:/locat|based|city|where .*(live|stay|from)|remote/ },
+  { field:"location",            label:"location",               re:/(?<!re)locat|based|city|where .*(live|stay|from)|remote/ },
 ];
-const SUGGESTIONS = ["Current company?","Total experience?","Tech skills?","Notice period?","Expected CTC?","Open to relocate?","Education?"];
+const SUGGESTIONS = ["Where does Kushagra work?","How many years of experience?","What are the key skills?","What’s the notice period?","Expected CTC?","Open to relocating?","Educational background?"];
 
 function matchFields(q){
   const t = q.toLowerCase();
@@ -493,7 +499,7 @@ function answerFor(f){
   switch (f.field){
     case "current_company": return `${n} currently works at <b>${esc(v)}</b> as a ${esc(PROFILE.current_designation||"team member")}.` + (PROFILE.previous_companies?.length ? ` <span class="k">Before that: ${PROFILE.previous_companies.map(esc).join(", ")}.</span>` : "");
     case "current_designation": return `${n} is a <b>${esc(v)}</b>${PROFILE.current_company ? " at "+esc(PROFILE.current_company) : ""}.`;
-    case "skills": return `${n} lists ${PROFILE.skills_total||v.length} skills. Top ones:<div class="tags">${v.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`;
+    case "skills": return `Here’s what ${n} brings to the table:<div class="tags">${v.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`;
     case "location": return `${n} is based in <b>${esc(v)}</b>.`;
     default: return `${n}’s ${f.label}: <b>${esc(v)}</b>`;
   }
@@ -596,7 +602,7 @@ addEventListener("scroll", () => {
 }, { passive:true });
 
 // bubble lines
-const BUBBLES = ["psst… ask me about Kushagra","notice period? I can find out","no sign-up needed, promise","what do you want to know?"];
+const BUBBLES = ["Hey! I’m Kushagra’s bot. Ask me anything 👋","Wondering about the notice period? I can find out.","No sign-up needed. No forms either.","I answer faster than most email threads."];
 let bi = 0;
 setInterval(() => {
   if (chatOpen) return;
@@ -618,7 +624,7 @@ function toggleChat(open = !chatOpen){
   chat.classList.toggle("closed", !open);
   mascotEl.classList.toggle("docked", open);
   $("#bubble").classList.toggle("hide", open);
-  mascotEl.setAttribute("aria-label", open ? "Ask SyncUp mascot" : "Open Ask SyncUp");
+  mascotEl.setAttribute("aria-label", open ? "Kushagra’s bot" : "Ask Kushagra’s bot");
   if (open){
     mascot.set("wave", 1600); mascot.hop();
     if (!greeted){ greeted = true; greet(); }
@@ -630,12 +636,27 @@ mascotEl.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "){ e
 $("#close").addEventListener("click", () => toggleChat(false));
 
 function scroll(){ body.scrollTop = body.scrollHeight; }
-function add(cls, html){ const d = document.createElement("div"); d.className = "msg "+cls; d.innerHTML = html; body.appendChild(d); scroll(); return d; }
+const MINI = `<svg class="mini" width="22" height="22" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 15c6 0 9.5 5 13 11.5l34.5 63.5c5 9.5-.5 22-12 22H24.5c-11.5 0-17-12.5-12-22L47 26.5C50.5 20 54 15 60 15z" style="fill:var(--m-rim)"/><path d="M60 9c6 0 9.5 5 13 11.5l34.5 63.5c5 9.5-.5 20-12 20H24.5c-11.5 0-17-10.5-12-20L47 20.5C50.5 14 54 9 60 9z" style="fill:var(--m-body)"/><ellipse cx="38" cy="83" rx="5" ry="2.8" style="fill:var(--m-cheek)"/><ellipse cx="82" cy="83" rx="5" ry="2.8" style="fill:var(--m-cheek)"/><ellipse cx="49" cy="68" rx="5.8" ry="8.6" fill="#0d0d0d"/><ellipse cx="71" cy="68" rx="5.8" ry="8.6" fill="#0d0d0d"/><path d="M54.5 84c3 4 8 4 11 0" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg>`;
+// bot avatar: only the latest bot message in a run keeps the mini mascot
+function botRow(inner){
+  const last = body.lastElementChild;
+  if (last?.classList.contains("row") && last.dataset.bot) last.querySelector(".ava").innerHTML = "";
+  const r = document.createElement("div"); r.className = "row"; r.dataset.bot = "1";
+  r.innerHTML = `<span class="ava">${MINI}</span>`; r.appendChild(inner); body.appendChild(r); scroll(); return r;
+}
+function add(cls, html){
+  const d = document.createElement("div"); d.className = "msg "+cls; d.innerHTML = html;
+  if (cls === "bot") { botRow(d); return d; }
+  if (cls === "cand") { const r = document.createElement("div"); r.className = "row"; r.innerHTML = '<span class="ava"></span>'; r.appendChild(d); body.appendChild(r); scroll(); return d; }
+  body.appendChild(d); scroll(); return d;
+}
 async function bot(html, wait = 550){
   const t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<i></i><i></i><i></i>";
-  body.appendChild(t); scroll();
+  const row = botRow(t);
   await sleep(wait + Math.min(html.length*4, 600));
-  t.remove(); return add("bot", html);
+  row.remove(); const prev = body.lastElementChild;
+  if (prev?.classList.contains("row") && prev.dataset.bot) prev.querySelector(".ava").innerHTML = "";
+  return add("bot", html);
 }
 function actions(btns){
   const w = document.createElement("div"); w.className = "acts";
@@ -653,8 +674,8 @@ $("#sugg").addEventListener("click", e => { if (e.target.tagName==="BUTTON") ask
 renderSugg();
 
 async function greet(){
-  await bot(`Hey! I’m the SyncUp helper on <b>${PROFILE.name}</b>’s profile.`, 300);
-  await bot(`Ask me about their work, skills or availability. If something isn’t on the profile, I can ask ${PROFILE.name} for you.`, 200);
+  await bot(`Hey there! I’m <b>${PROFILE.name}</b>’s bot 👋`, 300);
+  await bot(`Ask me about ${PROFILE.name}’s work, skills or availability. Don’t see an answer? I’ll ask ${PROFILE.name} for you.`, 200);
 }
 
 input.addEventListener("focus", () => { if (["idle"].includes(mascot.state)) mascot.set("listening"); });
@@ -678,9 +699,9 @@ async function ask(q){
 
   if (!hits.length){
     mascot.set("confused", 2600);
-    await bot(`I couldn’t match that to anything on the profile. I can answer about: ${FIELDS.slice(0,7).map(f=>f.label).join(", ")}.`);
-    await bot(`Or I can send your exact question to ${PROFILE.name}.`, 150);
-    offerRequest({ field:null, label:"custom question", question:q });
+    await bot(`Hmm, that one’s beyond my training. I’m a bot, not a mind reader 😅`);
+    await bot(`I can help with company, role, experience, skills, education, notice period, CTC and relocation. Or I can pass your exact question straight to ${PROFILE.name}.`, 150);
+    offerRequest({ field:null, label:"custom question", question:q }, `Send to ${PROFILE.name}`);
     busy = false; return;
   }
   const found = [], missing = [];
@@ -690,16 +711,16 @@ async function ask(q){
   if (missing.length){
     mascot.set("confused", 2800);
     const f = missing[0];
-    await bot(`The <b>${f.label}</b> isn’t on ${PROFILE.name}’s profile. Want me to ask them?`, 200);
+    await bot(`${PROFILE.name} hasn’t added the <b>${f.label}</b> to the profile yet. Want me to ask?`, 200);
     offerRequest({ field:f.field, label:f.label, question:q });
   }
   busy = false;
 }
 
-function offerRequest(info){
+function offerRequest(info, yes = `Yes, ask ${PROFILE.name}`){
   actions([
-    { html:"Request information", pri:true, on:() => startRequest(info) },
-    { html:"Cancel", on:async () => { mascot.set("sad", 1400); await bot("No problem. Ask me anything else.", 150); } },
+    { html:yes, pri:true, on:() => startRequest(info) },
+    { html:"Maybe later", on:async () => { mascot.set("sad", 1400); await bot("No problem. What else would you like to know?", 150); } },
   ]);
 }
 
@@ -712,7 +733,7 @@ async function startRequest(info){
   if (recent.length >= 3){ mascot.set("sad", 2200); await bot("That’s a lot of requests in a short time. Please try again in a few minutes."); return; }
 
   mascot.set("thinking", 900);
-  await bot("Where would you like to receive the answer?");
+  await bot(`Sure! Where should ${PROFILE.name} send the reply?`);
   actions([
     { html:`<svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M3 21l1.6-5A8.5 8.5 0 1 1 8 19.4z"/></svg>WhatsApp`, on:() => askContact(info, "whatsapp") },
     { html:`<svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Email`, on:() => askContact(info, "email") },
@@ -721,7 +742,7 @@ async function startRequest(info){
 async function askContact(info, channel){
   add("me", channel==="email" ? "Email" : "WhatsApp");
   pending = { ...info, channel, stage:"contact" };
-  await bot(channel==="email" ? "What’s your email address?" : "What’s your WhatsApp number? Include the country code (+91 is assumed for 10 digits).");
+  await bot(channel==="email" ? "Great. What’s your email address?" : "Great. What’s your WhatsApp number? Please include the country code. If you enter 10 digits, I’ll assume +91.");
   input.placeholder = channel==="email" ? "you@company.com" : "+91 98765 43210";
   input.type = channel==="email" ? "email" : "tel";
   $("#sugg").innerHTML = "";
@@ -735,7 +756,7 @@ async function submitContact(v){
   if (!contact){
     input.classList.remove("bad"); void input.offsetWidth; input.classList.add("bad");
     mascot.set("confused", 1600);
-    await bot(p.channel==="email" ? "That email doesn’t look right. Try again?" : "That number doesn’t look right. Use 10–15 digits, e.g. +91 98765 43210.", 150);
+    await bot(p.channel==="email" ? "That doesn’t look quite right. Mind trying again?" : "That doesn’t look quite right. Use 10–15 digits, e.g. +91 98765 43210.", 150);
     return;
   }
   busy = true; input.value = ""; pending = null; resetInput();
@@ -751,8 +772,8 @@ async function submitContact(v){
   myEnquiryIds.add(e.id); save("syncup.guest.mine", [...myEnquiryIds]);
   await sleep(500);
   mascot.set("success", 2200); mascot.hop(2);
-  await bot(`Done! I’ve sent your question to ${PROFILE.name}. Enquiry ID: <code>${e.id}</code>`);
-  await bot(`You’ll get the answer on ${p.channel==="email"?"email":"WhatsApp"}. Your private link to this conversation: <a href="#" data-token="${e.token}">syncup.in/c/${e.token.slice(0,10)}…</a>`, 150);
+  await bot(`Done! Your question is on its way to ${PROFILE.name} ✅ Reference ID: <code>${e.id}</code>`);
+  await bot(`You’ll get the reply on ${p.channel==="email"?"email":"WhatsApp"}. Here’s your private link to follow the conversation: <a href="#" data-token="${e.token}">syncup.in/c/${e.token.slice(0,10)}…</a>`, 150);
   renderOwner(); notifyOwner(e);
   busy = false;
 }
@@ -839,10 +860,10 @@ async function deliverToRecruiter(e){
   if (e.status === "answered"){
     mascot.set("success", 2400); mascot.hop(2);
     add("cand", `<span class="who-l">${PROFILE.name} replied · ${e.id}</span>${esc(e.messages.at(-1).text)}`);
-    await bot(`Sent to you by ${e.channel==="email"?"email":"WhatsApp"} too. <a href="#" data-token="${e.token}">View conversation</a>`, 150);
+    await bot(`I’ve also sent this to your ${e.channel==="email"?"email":"WhatsApp"}. <a href="#" data-token="${e.token}">View conversation</a>`, 150);
   } else {
     mascot.set("sad", 2200);
-    await bot(`${PROFILE.name} chose not to share the ${esc(e.label)} right now. You can ask something else.`);
+    await bot(`${PROFILE.name} would prefer not to share the ${esc(e.label)} just yet. Happy to help with anything else!`);
   }
 }
 

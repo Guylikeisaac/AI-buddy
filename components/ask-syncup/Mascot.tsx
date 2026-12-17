@@ -230,3 +230,19 @@ export const Mascot = forwardRef<MascotHandle, Props>(function Mascot(
     </div>
   );
 });
+
+/** Tiny static mascot used as the bot's avatar beside chat messages (no animation loop). */
+export function MascotMini({ palette, size = 22 }: { palette: PaletteName; size?: number }) {
+  const p = PALETTES[palette];
+  return (
+    <svg className="asu-mini" width={size} height={size} viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 15c6 0 9.5 5 13 11.5l34.5 63.5c5 9.5-.5 22-12 22H24.5c-11.5 0-17-12.5-12-22L47 26.5C50.5 20 54 15 60 15z" fill={p.rim} />
+      <path d="M60 9c6 0 9.5 5 13 11.5l34.5 63.5c5 9.5-.5 20-12 20H24.5c-11.5 0-17-10.5-12-20L47 20.5C50.5 14 54 9 60 9z" fill={p.body} />
+      <ellipse cx="38" cy="83" rx="5" ry="2.8" fill={p.cheek} />
+      <ellipse cx="82" cy="83" rx="5" ry="2.8" fill={p.cheek} />
+      <ellipse cx="49" cy="68" rx="5.8" ry="8.6" fill="#0d0d0d" />
+      <ellipse cx="71" cy="68" rx="5.8" ry="8.6" fill="#0d0d0d" />
+      <path d="M54.5 84c3 4 8 4 11 0" fill="none" stroke="#141414" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

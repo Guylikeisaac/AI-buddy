@@ -1,7 +1,7 @@
 "use client";
 import "./ask-syncup.css";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Mascot, PALETTES, type MascotHandle, type PaletteName } from "./Mascot";
+import { Mascot, MascotMini, PALETTES, type MascotHandle, type PaletteName } from "./Mascot";
 import { SUGGESTIONS } from "@/lib/questionMap";
 
 type Channel = "email" | "whatsapp";
@@ -15,7 +15,7 @@ type Item =
 type Pending = { field: string | null; label: string; question: string; channel?: Channel };
 type Stored = { enquiryId: string; token: string; username: string; seenStatus: string };
 
-const BUBBLES = (n: string) => [`psst… ask me about ${n}`, "notice period? I can find out", "no sign-up needed, promise", "what do you want to know?"];
+const BUBBLES = (n: string) => [`Hey! I’m ${n}’s bot. Ask me anything 👋`, "Wondering about the notice period? I can find out.", "No sign-up needed. No forms either.", "I answer faster than most email threads."];
 const STORE = "asu.guest.enquiries";
 const COLOR = "asu.mascot.color";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -28,7 +28,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<{ ok: true; data
     const j = await r.json().catch(() => ({}));
     return r.ok ? { ok: true, data: j as T } : { ok: false, status: r.status, error: j.error || "Something went wrong", code: j.code };
   } catch {
-    return { ok: false, status: 0, error: "You seem to be offline. Try again in a moment." };
+    return { ok: false, status: 0, error: "Looks like you’re offline. Give it another try in a moment." };
   }
 }
 
@@ -93,10 +93,10 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
         const ans = [...r.data.messages].reverse().find((x) => x.sender === "candidate");
         m.current?.mood("success", 2400); m.current?.hop(2);
         push({ kind: "cand", node: <><span className="asu-who">{n} replied · {s.enquiryId}</span>{ans?.text}</> });
-        await bot(<>Also sent to you on your chosen channel. <a href={`/c/${s.token}`} target="_blank" rel="noopener">View conversation</a></>, 200);
+        await bot(<>I’ve also sent this to your email or WhatsApp. <a href={`/c/${s.token}`} target="_blank" rel="noopener">View conversation</a></>, 200);
       } else {
         m.current?.mood("sad", 2200);
-        await bot(<>{n} chose not to share that right now (<code>{s.enquiryId}</code>). Ask me anything else.</>);
+        await bot(<>{n} would prefer not to share that just yet (<code>{s.enquiryId}</code>). Happy to help with anything else!</>);
       }
     }
   }, [username, n, bot, push]);
@@ -116,8 +116,8 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
       if (!greeted.current) {
         greeted.current = true;
         (async () => {
-          await bot(<>Hey! I’m the SyncUp helper on <b>{n}</b>’s profile.</>, 300);
-          await bot(<>Ask me about their work, skills or availability. If something isn’t on the profile, I can ask {n} for you, no sign-up needed.</>, 250);
+          await bot(<>Hey there! I’m <b>{n}</b>’s bot 👋</>, 300);
+          await bot(<>Ask me about {n}’s work, skills or availability. Don’t see an answer? I’ll ask {n} for you.</>, 250);
         })();
       }
       setTimeout(() => inputRef.current?.focus(), 350);
@@ -127,7 +127,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
   /* ---------- Phase 1: ask ---------- */
   const answerNode = (r: Extract<FieldResult, { state: "answered" }>) => {
     const v = r.value;
-    if (Array.isArray(v)) return <>{n} lists these skills:<div className="asu-tags">{v.map((s) => <span key={s}>{s}</span>)}</div></>;
+    if (Array.isArray(v)) return <>Here’s what {n} brings to the table:<div className="asu-tags">{v.map((s) => <span key={s}>{s}</span>)}</div></>;
     switch (r.field) {
       case "current_company": return <>{n} currently works at <b>{v}</b>.</>;
       case "current_designation": return <>{n} is a <b>{v}</b>.</>;
@@ -136,10 +136,10 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     }
   };
 
-  const offerRequest = (info: Pending) => {
+  const offerRequest = (info: Pending, yes = `Yes, ask ${n}`) => {
     const id = acts([
-      { label: "Request information", pri: true, on: () => { markUsed(id, 0); startRequest(info); } },
-      { label: "Cancel", on: async () => { markUsed(id, 1); m.current?.mood("sad", 1400); await bot("No problem. Ask me anything else.", 200); } },
+      { label: yes, pri: true, on: () => { markUsed(id, 0); startRequest(info); } },
+      { label: "Maybe later", on: async () => { markUsed(id, 1); m.current?.mood("sad", 1400); await bot("No problem. What else would you like to know?", 200); } },
     ]);
   };
 
@@ -153,9 +153,9 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     const { results, matched } = r.data;
     if (!matched || results.length === 0) {
       m.current?.mood("confused", 2600);
-      await bot(<>I couldn’t match that to anything on the profile. I can answer about company, role, experience, skills, education, notice period, CTC and relocation.</>);
-      await bot(<>Or I can send your exact question to {n}.</>, 200);
-      offerRequest({ field: null, label: "question", question: q });
+      await bot(<>Hmm, that one’s beyond my training. I’m a bot, not a mind reader 😅</>);
+      await bot(<>I can help with company, role, experience, skills, education, notice period, CTC and relocation. Or I can pass your exact question straight to {n}.</>, 200);
+      offerRequest({ field: null, label: "question", question: q }, `Send to ${n}`);
       setBusy(false); return;
     }
     const found = results.filter((x): x is Extract<FieldResult, { state: "answered" }> => x.state === "answered");
@@ -164,7 +164,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     if (found.length && !missing.length) { m.current?.mood("happy", 1500); m.current?.hop(); }
     if (missing.length) {
       m.current?.mood("confused", 2800);
-      await bot(<>The <b>{missing[0].label}</b> isn’t on {n}’s profile. Would you like to request it?</>, 250);
+      await bot(<>{n} hasn’t added the <b>{missing[0].label}</b> to the profile yet. Want me to ask?</>, 250);
       offerRequest({ field: missing[0].field, label: missing[0].label, question: q });
     }
     setBusy(false);
@@ -173,7 +173,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
   /* ---------- Phase 2: request ---------- */
   const startRequest = async (info: Pending) => {
     m.current?.mood("thinking", 900);
-    await bot("Where would you like to receive the response?");
+    await bot(`Sure! Where should ${n} send the reply?`);
     const id = acts([
       { label: <>{Icon.wa}WhatsApp</>, on: () => { markUsed(id, 0); chooseChannel(info, "whatsapp"); } },
       { label: <>{Icon.mail}Email</>, on: () => { markUsed(id, 1); chooseChannel(info, "email"); } },
@@ -181,7 +181,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
   };
   const chooseChannel = async (info: Pending, channel: Channel) => {
     push({ kind: "me", node: channel === "email" ? "Email" : "WhatsApp" });
-    await bot(channel === "email" ? "What’s your email address?" : "What’s your WhatsApp number? Include the country code (+91 is assumed for 10 digits).");
+    await bot(channel === "email" ? "Great. What’s your email address?" : "Great. What’s your WhatsApp number? Please include the country code. If you enter 10 digits, I’ll assume +91.");
     setPending({ ...info, channel });
     m.current?.setResting("listening");
     inputRef.current?.focus();
@@ -197,7 +197,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     if (!r.ok) {
       if (r.code === "bad_contact" || r.status === 400) {
         setBad(true); m.current?.mood("confused", 1600);
-        await bot(r.error + ". Try again?", 200); setBusy(false); return;
+        await bot("That doesn’t look quite right. Mind trying again?", 200); setBusy(false); return;
       }
       setPending(null); m.current?.mood(r.code === "duplicate" ? "confused" : "sad", 2200);
       await bot(r.error); setBusy(false); return;
@@ -207,8 +207,8 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     const token = r.data.conversationUrl.split("/c/")[1];
     writeStore([...readStore(), { enquiryId: r.data.enquiryId, token, username, seenStatus: "pending" }]);
     m.current?.setResting("idle"); m.current?.mood("success", 2400); m.current?.hop(2);
-    await bot(<>Done! I’ve sent your question to {n}. Enquiry ID: <code>{r.data.enquiryId}</code></>);
-    await bot(<>You’ll get the answer on {p.channel === "email" ? "email" : "WhatsApp"} at {r.data.contactMasked}. Your private link to this conversation: <a href={`/c/${token}`} target="_blank" rel="noopener">open conversation</a></>, 200);
+    await bot(<>Done! Your question is on its way to {n} ✅ Reference ID: <code>{r.data.enquiryId}</code></>);
+    await bot(<>You’ll get the reply on {p.channel === "email" ? "email" : "WhatsApp"} at {r.data.contactMasked}. Here’s your private link to follow the conversation: <a href={`/c/${token}`} target="_blank" rel="noopener">open conversation</a></>, 200);
     setBusy(false);
   };
 
@@ -228,14 +228,14 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
       <div className={`asu-bubble ${open || bubbleHidden ? "asu-hide" : ""}`} aria-hidden="true">{BUBBLES(n)[bubble % 4]}</div>
 
       <div className={`asu-fab ${open ? "asu-docked" : ""}`}>
-        <Mascot ref={m} palette={palette} size={open ? 74 : 92} allowWave={!open} onClick={() => toggle()} label={open ? "Ask SyncUp" : `Ask SyncUp about ${n}`} />
+        <Mascot ref={m} palette={palette} size={open ? 74 : 92} allowWave={!open} onClick={() => toggle()} label={open ? `${n}’s bot` : `Ask ${n}’s bot`} />
       </div>
 
-      <div className={`asu-chat ${open ? "" : "asu-closed"}`} role="dialog" aria-label="Ask SyncUp" aria-hidden={!open}>
+      <div className={`asu-chat ${open ? "" : "asu-closed"}`} role="dialog" aria-label={`${n}’s bot`} aria-hidden={!open}>
         <div className="asu-head">
           <div>
-            <div className="asu-title">Ask SyncUp</div>
-            <div className="asu-sub"><i />About {n} · no sign-up needed</div>
+            <div className="asu-title">{n}’s Bot</div>
+            <div className="asu-sub"><i />Ask me anything, no sign-up needed</div>
             <div className="asu-sws">
               {(Object.keys(PALETTES) as PaletteName[]).map((k) => (
                 <button key={k} type="button" aria-label={`${k} mascot`} className={`asu-sw ${palette === k ? "asu-on" : ""}`} style={{ background: PALETTES[k].body }} onClick={() => pick(k)} />
@@ -248,22 +248,28 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
         </div>
 
         <div className="asu-body" ref={bodyRef} aria-live="polite">
-          {items.map((it) =>
+          {items.map((it, i) =>
             it.kind === "acts" ? (
               <div className="asu-acts" key={it.id}>
                 {it.buttons.map((b, i) => (
                   <button key={i} type="button" className={`asu-btn ${b.pri ? "asu-pri" : ""}`} disabled={it.used !== undefined && it.used !== i} style={it.used === i ? { pointerEvents: "none" } : undefined} onClick={b.on}>{b.label}</button>
                 ))}
               </div>
+            ) : it.kind === "bot" || it.kind === "cand" ? (
+              // avatar only on the last bot message of a run (and not while the bot is still typing more)
+              <div key={it.id} className="asu-row">
+                <span className="asu-ava">{it.kind === "bot" && items[i + 1]?.kind !== "bot" && !(typing && i === items.length - 1) && <MascotMini palette={palette} />}</span>
+                <div className={`asu-msg asu-${it.kind}`}>{it.node}</div>
+              </div>
             ) : (
               <div key={it.id} className={`asu-msg asu-${it.kind}`}>{it.node}</div>
             ),
           )}
-          {typing && <div className="asu-typing"><i /><i /><i /></div>}
+          {typing && <div className="asu-row"><span className="asu-ava"><MascotMini palette={palette} /></span><div className="asu-typing"><i /><i /><i /></div></div>}
         </div>
 
         {!contactMode && (
-          <div className="asu-sugg">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => ask(s)}>{s}</button>)}</div>
+          <div className="asu-sugg">{SUGGESTIONS(n).map((s) => <button key={s} type="button" onClick={() => ask(s)}>{s}</button>)}</div>
         )}
         <form className="asu-form" onSubmit={onSubmit} autoComplete="off" noValidate>
           <input ref={hpRef} className="asu-hp" name="website" tabIndex={-1} aria-hidden="true" />
@@ -283,7 +289,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
             <svg className="asu-ic" style={{ width: 18, height: 18 }} viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>
         </form>
-        <div className="asu-foot">Answers come from {n}’s profile, not from an AI.</div>
+        <div className="asu-foot">Answers come straight from {n}’s profile, not from AI guesswork.</div>
       </div>
     </>
   );

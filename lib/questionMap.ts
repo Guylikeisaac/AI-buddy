@@ -40,14 +40,14 @@ export const LABELS: Record<ProfileField, string> = Object.fromEntries(
   RULES.map((r) => [r.field, r.label]),
 ) as Record<ProfileField, string>;
 
-export const SUGGESTIONS = [
-  "Current company?",
-  "Total experience?",
-  "Tech skills?",
-  "Notice period?",
+export const SUGGESTIONS = (n: string) => [
+  `Where does ${n} work?`,
+  "How many years of experience?",
+  "What are the key skills?",
+  "What's the notice period?",
   "Expected CTC?",
-  "Open to relocate?",
-  "Education?",
+  "Open to relocating?",
+  "Educational background?",
 ];
 
 export function matchFields(question: string): FieldRule[] {

@@ -107,7 +107,11 @@ const g = globalThis as unknown as { _mongo?: Promise<MongoClient> };
 export async function db(): Promise<Db> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set");
-  g._mongo ??= new MongoClient(uri).connect();
+  // drop a failed connection so the next request retries instead of reusing the rejection
+  g._mongo ??= new MongoClient(uri).connect().catch((err) => {
+    g._mongo = undefined;
+    throw err;
+  });
   return (await g._mongo).db(process.env.MONGODB_DB || "syncup");
 }
 

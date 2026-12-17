@@ -3,6 +3,7 @@ import "./ask-syncup.css";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Mascot, MascotMini, PALETTES, type MascotHandle, type PaletteName } from "./Mascot";
 import { SUGGESTIONS } from "@/lib/questionMap";
+import { smallTalk } from "@/lib/smallTalk";
 
 type Channel = "email" | "whatsapp";
 type FieldResult =
@@ -147,6 +148,8 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     if (busy) return;
     setBusy(true); setPending(null);
     push({ kind: "me", node: q });
+    const chat = smallTalk(q, n);
+    if (chat) { m.current?.mood("happy", 1500); m.current?.hop(); for (const line of chat) await bot(line, 250); setBusy(false); return; }
     m.current?.mood("thinking");
     const r = await api<AskResponse>(`/api/public/profiles/${encodeURIComponent(username)}/ask`, { method: "POST", body: JSON.stringify({ question: q }) });
     if (!r.ok) { m.current?.mood("sad", 2000); await bot(r.error); setBusy(false); return; }

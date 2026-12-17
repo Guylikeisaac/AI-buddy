@@ -57,6 +57,11 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
   useEffect(() => { const c = localStorage.getItem(COLOR) as PaletteName | null; if (c && c in PALETTES) setPalette(c); }, []);
   useEffect(() => { bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: "smooth" }); }, [items, typing]);
 
+  // say hi on arrival: wave + little hop
+  useEffect(() => { const t = setTimeout(() => { m.current?.mood("wave", 2600); m.current?.hop(); }, 700); return () => clearTimeout(t); }, []);
+  // wave again whenever the bubble comes back round to the hello line
+  useEffect(() => { if (!open && bubble > 0 && bubble % 4 === 0) m.current?.mood("wave", 2200); }, [bubble, open]);
+
   // rotating speech bubble while closed
   useEffect(() => {
     if (open) return;
@@ -230,7 +235,7 @@ export default function AskSyncUp({ username, candidateName, defaultPalette = "l
     <>
       <div className={`asu-bubble ${open || bubbleHidden ? "asu-hide" : ""}`} aria-hidden="true">{BUBBLES(n)[bubble % 4]}</div>
 
-      <div className={`asu-fab ${open ? "asu-docked" : ""}`}>
+      <div className={`asu-fab ${open ? "asu-docked" : ""}`} onMouseEnter={() => !open && m.current?.mood("wave", 1600)}>
         <Mascot ref={m} palette={palette} size={open ? 74 : 92} allowWave={!open} onClick={() => toggle()} label={open ? `${n}’s bot` : `Ask ${n}’s bot`} />
       </div>
 

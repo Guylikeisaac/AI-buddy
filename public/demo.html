@@ -607,9 +607,14 @@ let bi = 0;
 setInterval(() => {
   if (chatOpen) return;
   const b = $("#bubble"); b.classList.add("hide");
-  setTimeout(() => { b.textContent = BUBBLES[bi = (bi+1) % BUBBLES.length]; b.classList.remove("hide"); }, 400);
+  setTimeout(() => {
+    b.textContent = BUBBLES[bi = (bi+1) % BUBBLES.length]; b.classList.remove("hide");
+    if (bi === 0 && mascot.state === "idle") mascot.set("wave", 2200);   // waves "hi" with the hello line
+  }, 400);
 }, 6000);
-mascotEl.addEventListener("mouseenter", () => { if (!chatOpen && mascot.state==="idle") mascot.hop(); });
+// say hi on arrival: wave + little hop
+setTimeout(() => { if (!chatOpen){ mascot.set("wave", 2600); mascot.hop(); } }, 700);
+mascotEl.addEventListener("mouseenter", () => { if (!chatOpen && mascot.state==="idle") mascot.set("wave", 1600); });
 
 /* =========================================================
    CHAT (recruiter)

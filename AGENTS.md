@@ -1,17 +1,12 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# For the AI agent given this repository
 
-## This is NOT the Next.js you know
+Two independent Next.js projects. Pick by who the work is for:
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+| The task is about | Work in | Read first |
+|---|---|---|
+| **The user side**: candidates, job page, Fast Apply, the hanging mascot | `candidate-buddy/` | `candidate-buddy/AGENTS.md`, then `candidate-buddy/components/buddy/README.md` |
+| **The recruiter side**: the bot on a public profile, enquiries, inbox | `recruiter-bot/` | `recruiter-bot/README.md` |
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+For the user side, the front end is finished. Copy `components/buddy/`, `lib/rules.ts`, `lib/place.ts` and the Caveat font into the real site, then follow "Connecting it, in order" in `candidate-buddy/AGENTS.md`. Pages, demo data and `/playground` there are only for showing it.
 
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+Run every command inside the project's own folder, not here.

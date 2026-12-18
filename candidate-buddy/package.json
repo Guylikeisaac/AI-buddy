@@ -1,0 +1,29 @@
+{
+  "name": "syncup-candidate-buddy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:api": "node --env-file=.env.local scripts/check-api.mjs",
+    "seed": "node --env-file=.env.local scripts/seed.mjs",
+    "indexes": "node --env-file=.env.local scripts/indexes.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
